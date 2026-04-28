@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DayByDay · Panel de Módulos</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--t:#00C9A7;--d:#080808;--d2:#101010;--d3:#181818;--d4:#202020;--d5:#2a2a2a;--g:#555;--g2:#888;--g3:#bbb;--w:#fff;--amber:#EF9F27;--red:#e24b4a}
+html,body{height:100%;background:var(--d);font-family:Arial,sans-serif;color:var(--w)}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:#2a2a2a;border-radius:2px}
+
+/* LOGIN */
+.login-page{min-height:100vh;display:flex;align-items:center;justify-content:center;background:var(--d)}
+.login-card{width:400px;background:var(--d2);border:0.5px solid #1e1e1e;border-radius:20px;overflow:hidden}
+.login-top{background:var(--t);padding:30px;text-align:center}
+.login-logo{background:#000;display:inline-block;padding:8px 16px;border-radius:10px;margin-bottom:12px}
+.login-logo span{color:var(--t);font-size:18px;font-weight:900;line-height:1.15;display:block;letter-spacing:-0.5px}
+.login-dbd{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:4px}
+.login-dbd img{width:28px;height:28px;border-radius:50%}
+.login-dbd-txt{color:#000;font-size:11px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.login-body{padding:30px}
+.login-title{font-size:19px;font-weight:900;color:var(--w);margin-bottom:4px;text-align:center}
+.login-sub{font-size:12px;color:var(--g2);text-align:center;margin-bottom:24px}
+.f-group{margin-bottom:14px}
+.f-label{font-size:10px;color:var(--g2);font-weight:700;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;display:block}
+.f-input{width:100%;background:var(--d3);border:0.5px solid var(--d5);border-radius:9px;padding:11px 14px;color:var(--w);font-size:13px;outline:none;transition:border-color 0.15s}
+.f-input:focus{border-color:var(--t)}
+.f-input::placeholder{color:#333}
+.pass-wrap{position:relative}
+.pass-wrap .f-input{padding-right:42px}
+.pass-eye{position:absolute;right:13px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--g);cursor:pointer;font-size:14px}
+.login-btn{width:100%;background:var(--t);color:#000;border:none;border-radius:9px;padding:12px;font-size:13px;font-weight:900;cursor:pointer;margin-top:6px;transition:opacity 0.15s}
+.login-btn:hover{opacity:0.88}
+.login-err{background:#1a0808;border:0.5px solid var(--red);border-radius:7px;padding:9px 13px;font-size:12px;color:var(--red);text-align:center;margin-top:10px;display:none}
+.login-foot{text-align:center;margin-top:18px;font-size:10px;color:var(--g)}
+
+/* APP */
+.app{display:none;height:100vh;flex-direction:column}
+.topbar{height:56px;background:var(--d2);border-bottom:0.5px solid #181818;display:flex;align-items:center;padding:0 22px;gap:14px;flex-shrink:0;z-index:50}
+.tb-logo{background:#000;border-radius:7px;padding:5px 11px;flex-shrink:0}
+.tb-logo span{color:var(--t);font-size:12px;font-weight:900;line-height:1.1;display:block;letter-spacing:-0.3px}
+.tb-div{width:0.5px;height:26px;background:#1e1e1e}
+.tb-title{font-size:13px;font-weight:700;color:var(--w)}
+.tb-sub{font-size:10px;color:var(--g);margin-top:1px}
+.tb-nav{display:flex;gap:2px;margin-left:auto}
+.tb-btn{background:none;border:none;color:var(--g2);font-size:11px;font-weight:700;padding:6px 13px;border-radius:6px;cursor:pointer;text-transform:uppercase;letter-spacing:0.7px;transition:all 0.12s}
+.tb-btn:hover{color:var(--w);background:var(--d4)}
+.tb-btn.on{background:var(--d4);color:var(--t);border:0.5px solid #1a3020}
+.tb-user{display:flex;align-items:center;gap:7px;background:var(--d3);border:0.5px solid #1e1e1e;border-radius:20px;padding:4px 12px 4px 6px}
+.tb-av{width:26px;height:26px;border-radius:50%;background:var(--t);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;color:#000}
+.tb-uname{font-size:11px;color:var(--g3);font-weight:600}
+.tb-logout{background:none;border:0.5px solid #222;border-radius:6px;padding:5px 11px;color:var(--g);font-size:10px;cursor:pointer;transition:all 0.12s}
+.tb-logout:hover{color:var(--red);border-color:var(--red)}
+
+/* LAYOUT */
+.layout{display:flex;flex:1;overflow:hidden}
+.sidebar{width:205px;background:var(--d2);border-right:0.5px solid #141414;display:flex;flex-direction:column;flex-shrink:0;overflow-y:auto}
+.sb-sec{padding:14px 0 6px}
+.sb-sec-lbl{font-size:9px;color:var(--g);font-weight:700;letter-spacing:1.8px;text-transform:uppercase;padding:0 16px 8px;display:flex;align-items:center;gap:6px}
+.sb-sec-lbl::after{content:'';flex:1;height:0.5px;background:#181818}
+.sb-item{padding:8px 16px;font-size:11px;color:var(--g2);cursor:pointer;border-left:2px solid transparent;display:flex;align-items:center;justify-content:space-between;transition:all 0.1s;gap:6px}
+.sb-item:hover{color:var(--w);background:#141414}
+.sb-item.on{color:var(--t);border-left-color:var(--t);background:#0a1a0f;font-weight:700}
+.sb-item.vo{color:#333;cursor:pointer}
+.sb-item.vo:hover{color:#555;background:#0d0d0d}
+.sb-item.vo.on{color:var(--g);border-left-color:var(--g);background:#0d0d0d}
+.sb-cnt{background:var(--d4);color:var(--g);font-size:9px;padding:2px 7px;border-radius:10px;flex-shrink:0}
+.sb-item.on .sb-cnt{background:#0d2a1a;color:var(--t)}
+.sb-eye{font-size:10px;color:#2a2a2a}
+
+/* MAIN */
+.main-wrap{flex:1;display:flex;flex-direction:column;overflow:hidden}
+.main{flex:1;overflow-y:auto;padding:22px 26px}
+
+.client-hdr{background:var(--d3);border:0.5px solid #1c1c1c;border-radius:11px;padding:16px 20px;margin-bottom:18px;display:flex;align-items:center;gap:16px}
+.c-av{width:44px;height:44px;border-radius:11px;background:var(--t);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#000;flex-shrink:0;letter-spacing:-1px}
+.c-name{font-size:16px;font-weight:900;color:var(--w);line-height:1.2}
+.c-analista{font-size:11px;color:var(--g2);margin-top:2px}
+.c-ro-badge{display:inline-block;background:#1a1a0a;border:0.5px solid #3a3a1a;color:var(--amber);font-size:9px;font-weight:700;padding:2px 7px;border-radius:4px;margin-left:7px;vertical-align:middle;text-transform:uppercase;letter-spacing:0.5px}
+.c-stats{margin-left:auto;display:flex;gap:18px}
+.c-stat{text-align:center}
+.c-sv{font-size:21px;font-weight:900;color:var(--t);line-height:1}
+.c-sl{font-size:9px;color:var(--g);text-transform:uppercase;letter-spacing:0.5px;margin-top:2px}
+
+.sec-lbl{font-size:9px;color:var(--g);font-weight:700;letter-spacing:1.8px;text-transform:uppercase;margin-bottom:11px;display:flex;align-items:center;gap:8px}
+.sec-lbl::after{content:'';flex:1;height:0.5px;background:#181818}
+
+.search-box{width:100%;background:var(--d3);border:0.5px solid #1c1c1c;border-radius:9px;padding:9px 14px;color:var(--w);font-size:12px;outline:none;margin-bottom:14px;transition:border-color 0.15s}
+.search-box:focus{border-color:var(--t)}
+.search-box::placeholder{color:#2e2e2e}
+
+.mods-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}
+.mod-card{background:var(--d3);border:0.5px solid #1c1c1c;border-radius:9px;padding:12px 13px;cursor:pointer;transition:all 0.12s;user-select:none}
+.mod-card:hover:not(.ro){border-color:#272727;background:var(--d4)}
+.mod-card.on{border-color:var(--t);background:#060f09}
+.mod-card.ro{cursor:default}
+.mod-top{display:flex;align-items:center;gap:9px}
+.mod-cb{width:15px;height:15px;border-radius:4px;border:1.5px solid #272727;flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.12s}
+.mod-card.on .mod-cb{background:var(--t);border-color:var(--t)}
+.mod-chk{color:#000;font-size:9px;font-weight:900;display:none}
+.mod-card.on .mod-chk{display:block}
+.mod-name{font-size:11px;color:var(--g2);font-weight:600;line-height:1.35;flex:1}
+.mod-card.on .mod-name{color:var(--w)}
+.mod-fields{display:none;margin-top:10px;padding-top:10px;border-top:0.5px solid #0c1e10;gap:6px;flex-direction:column}
+.mod-card.on .mod-fields{display:flex}
+.mf-row{display:flex;gap:6px;align-items:center}
+.mf-lbl{font-size:9px;color:var(--g);font-weight:700;text-transform:uppercase;letter-spacing:0.3px;width:65px;flex-shrink:0}
+.mf-sel{flex:1;background:#080f0a;border:0.5px solid #182a18;border-radius:4px;padding:4px 7px;color:var(--t);font-size:10px;outline:none}
+.mf-sel:disabled{opacity:0.4;cursor:not-allowed}
+
+.save-bar{background:var(--d2);border-top:0.5px solid #141414;padding:11px 26px;display:flex;align-items:center;gap:11px;flex-shrink:0}
+.save-status{font-size:11px;color:var(--g);flex:1}
+.save-count{background:#0a1e12;color:var(--t);font-size:10px;font-weight:700;padding:3px 12px;border-radius:20px;border:0.5px solid #1a3a20}
+.save-btn{background:var(--t);color:#000;border:none;border-radius:8px;padding:8px 20px;font-size:11px;font-weight:900;cursor:pointer;transition:opacity 0.15s;letter-spacing:0.3px}
+.save-btn:hover{opacity:0.88}
+.save-btn:disabled{opacity:0.35;cursor:not-allowed}
+
+/* CONSULTA */
+.consult-hdr{background:linear-gradient(135deg,#050d08,#0b1e12);border:0.5px solid #182818;border-radius:11px;padding:20px;margin-bottom:18px}
+.consult-title{font-size:17px;font-weight:900;color:var(--t);margin-bottom:3px}
+.consult-sub{font-size:11px;color:var(--g2)}
+.consult-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.ctrl-grp{display:flex;flex-direction:column;gap:5px}
+.ctrl-lbl{font-size:9px;color:var(--g2);font-weight:700;text-transform:uppercase;letter-spacing:0.5px}
+.ctrl-sel{background:var(--d3);border:0.5px solid #1c1c1c;border-radius:9px;padding:9px 13px;color:var(--w);font-size:12px;outline:none;width:100%}
+.ctrl-sel:focus{border-color:var(--t)}
+.consult-btn{width:100%;background:var(--t);color:#000;border:none;border-radius:9px;padding:11px;font-size:12px;font-weight:900;cursor:pointer;margin-bottom:16px;letter-spacing:0.3px;transition:opacity 0.15s}
+.consult-btn:hover{opacity:0.88}
+.result-box{background:var(--d3);border:0.5px solid #1c1c1c;border-radius:11px;padding:20px;min-height:200px}
+.result-empty{text-align:center;color:var(--g);font-size:12px;padding:45px 0}
+.result-name{font-size:20px;font-weight:900;color:var(--t);margin-bottom:3px}
+.result-meta{font-size:11px;color:var(--g2);padding-bottom:14px;border-bottom:0.5px solid #181818;margin-bottom:14px}
+.r-sec-lbl{font-size:9px;color:var(--g);font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+.r-sec-lbl::after{content:'';flex:1;height:0.5px;background:#181818}
+.mod-result{background:var(--d4);border-radius:6px;padding:9px 13px;margin-bottom:5px;display:flex;align-items:center;gap:10px}
+.mr-dot{width:6px;height:6px;border-radius:50%;background:var(--t);flex-shrink:0}
+.mr-name{font-size:12px;color:var(--w);font-weight:600;flex:1}
+.badge{font-size:9px;font-weight:700;padding:2px 8px;border-radius:4px}
+.b-freq{background:#0a2018;color:var(--t);border:0.5px solid #1a4028}
+.b-time{background:#16140a;color:var(--amber);border:0.5px solid #382e0a;margin-left:3px}
+.ai-box{background:#030a06;border:0.5px solid #182818;border-radius:11px;padding:16px;margin-top:14px}
+.ai-top{display:flex;align-items:center;gap:7px;margin-bottom:10px}
+.ai-tag{background:#0a2018;color:var(--t);font-size:8px;font-weight:700;padding:2px 7px;border-radius:4px;border:0.5px solid #1a4028;text-transform:uppercase;letter-spacing:0.5px}
+.ai-title{font-size:11px;color:var(--t);font-weight:700}
+.ai-content{font-size:12px;color:#aaa;line-height:1.75;white-space:pre-wrap}
+
+.spinner{display:inline-block;width:11px;height:11px;border:2px solid #182818;border-top-color:var(--t);border-radius:50%;animation:spin 0.65s linear infinite;margin-right:7px;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);padding:10px 22px;border-radius:9px;font-size:12px;font-weight:700;z-index:9999;display:none;white-space:nowrap}
+.empty-main{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--g);text-align:center;gap:6px}
+.empty-main p{font-size:13px;color:var(--g2)}
+.empty-main span{font-size:11px;color:var(--g)}
+</style>
+</head>
+<body>
+
+<div class="login-page" id="login-page">
+  <div class="login-card">
+    <div class="login-top">
+      <div class="login-logo"><span>job&</span><span>talent</span></div>
+      <div class="login-dbd">
+        <img src="https://i.imgur.com/DmegRz5.png" alt="DayByDay">
+        <span class="login-dbd-txt">DayByDay · Panel de Módulos</span>
+      </div>
+    </div>
+    <div class="login-body">
+      <div class="login-title">Bienvenido</div>
+      <div class="login-sub">Ingresa con tus credenciales para continuar</div>
+      <div class="f-group">
+        <label class="f-label">Usuario</label>
+        <input class="f-input" type="text" id="inp-user" placeholder="tu.usuario" autocomplete="username" onkeydown="if(event.key==='Enter')doLogin()">
+      </div>
+      <div class="f-group">
+        <label class="f-label">Contraseña</label>
+        <div class="pass-wrap">
+          <input class="f-input" type="password" id="inp-pass" placeholder="••••••••" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()">
+          <button class="pass-eye" onclick="togglePass()" tabindex="-1">👁</button>
+        </div>
+      </div>
+      <button class="login-btn" onclick="doLogin()">Iniciar sesión</button>
+      <div class="login-err" id="login-err">Usuario o contraseña incorrectos</div>
+      <div class="login-foot">Job & Talent · Plataforma de Capacitaciones DayByDay</div>
+    </div>
+  </div>
+</div>
+
+<div class="app" id="app">
+  <div class="topbar">
+    <div class="tb-logo"><span>job&</span><span>talent</span></div>
+    <div class="tb-div"></div>
+    <div><div class="tb-title">Panel de Módulos · DayByDay</div><div class="tb-sub">Gestión de capacitaciones por cliente</div></div>
+    <div class="tb-nav">
+      <button class="tb-btn on" onclick="switchView('modulos',this)">Módulos</button>
+      <button class="tb-btn" onclick="switchView('consulta',this)">Consulta IA</button>
+    </div>
+    <div class="tb-user"><div class="tb-av" id="tb-av">--</div><span class="tb-uname" id="tb-uname">—</span></div>
+    <button class="tb-logout" onclick="doLogout()">Cerrar sesión</button>
+  </div>
+  <div class="layout">
+    <div class="sidebar">
+      <div class="sb-sec"><div class="sb-sec-lbl">Mis cuentas</div><div id="my-clients"></div></div>
+      <div class="sb-sec" id="other-sec" style="display:none"><div class="sb-sec-lbl">Otras cuentas</div><div id="other-clients"></div></div>
+    </div>
+    <div class="main-wrap">
+      <div class="main" id="main-content"><div class="empty-main"><p>← Selecciona una cuenta para comenzar</p><span>Tus cuentas aparecen en el panel izquierdo</span></div></div>
+      <div class="save-bar" id="save-bar">
+        <span class="save-status" id="save-status">Selecciona una cuenta para comenzar</span>
+        <span class="save-count" id="save-count">0 activos</span>
+        <button class="save-btn" id="save-btn" onclick="saveToSheets()">Guardar en Sheets</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const WEBHOOK='https://script.google.com/macros/s/AKfycbwH03Vh45WlkrVTnwc-Wtrv04soRYFzySDv7oKwvxPEP8sD27RLI6JzrVQwD_QgetQW0w/exec';
+const USERS={'jc.perez':{pass:'Cmp#2024A1',name:'Juan Camilo Pérez',cuentas:['Solla','Distraves','SPG','HA Bicicletas']},'lf.gomez':{pass:'Lfg#2024B2',name:'Laura Fernanda Gómez',cuentas:['Solla','Distraves','SPG','HA Bicicletas']},'af.rojas':{pass:'Afr#2024C3',name:'Andrés Felipe Rojas',cuentas:['CelYa']},'na.torres':{pass:'Nat#2024D4',name:'Natalia Andrea Torres',cuentas:['Unilever']},'ce.martinez':{pass:'Cem#2024E5',name:'Carlos Eduardo Martínez',cuentas:['Coltabaco']},'dm.castro':{pass:'Dmc#2024F6',name:'Diana Marcela Castro',cuentas:['Coltabaco']},'sl.lopez':{pass:'Slh#2024G7',name:'Santiago López Herrera',cuentas:['Henkel']},'vr.ruiz':{pass:'Vrm#2024H8',name:'Valentina Ruiz Moreno',cuentas:['Black & Decker']},'fa.vargas':{pass:'Fav#2024I9',name:'Felipe Andrés Vargas',cuentas:['Derco','Molinos']},'co.ortiz':{pass:'Cos#2024J10',name:'Camila Ortiz Salazar',cuentas:['Naos']},'sr.ramirez':{pass:'Src#2024K11',name:'Sebastián Ramírez Cruz',cuentas:['Promigas']},'admin':{pass:'Admin#2024',name:'Administrador',cuentas:'ALL'}};
+const CLIENTES=["CelYa","Solla","Distraves","SPG","HA Bicicletas","Unilever","Coltabaco","Henkel","Black & Decker","Derco","Molinos","Naos","Promigas"];
+const ANALISTAS={"CelYa":"Andrés Felipe Rojas","Solla":"Juan Camilo Pérez / Laura Gómez","Distraves":"Juan Camilo Pérez / Laura Gómez","SPG":"Juan Camilo Pérez / Laura Gómez","HA Bicicletas":"Juan Camilo Pérez / Laura Gómez","Unilever":"Natalia Andrea Torres","Coltabaco":"Carlos Martínez / Diana Castro","Henkel":"Santiago López Herrera","Black & Decker":"Valentina Ruiz Moreno","Derco":"Felipe Andrés Vargas","Molinos":"Felipe Andrés Vargas","Naos":"Camila Ortiz Salazar","Promigas":"Sebastián Ramírez Cruz"};
+const MODULOS=["Actividad acta de visita","Actividades","Actividad de mandato","Agendamiento de profesional","Agotados","Amarres","Archivos por QR","Averías","Bitácoras","CRM","Cambio de cargos","Capacitación","Censo de inventario","Confirmación de precios","Creación de puntos de venta","Dotación","Encuestas","Encuestas app web","Entrega de bonos","Exhibiciones","Fechas de producción","Forms","Gestión de POP","Gestión TAT","Guías diarias","Hojas de vida por punto de venta","Inventarios","Cumplimiento de cotas","Participación","Pedidos","Precios","Radicación de venta","Rastreos","Recambios","Referidos","Registro de ventas","Registro de ventas diarias","Registro de ventas a distribuidor","Registro de transacciones","Retiro de personal","Stock de productos","Tickets","Transferencias","Vencimientos","Visitas al cliente"];
+const FREQ=["1x semana","2x semana","3x semana","1x mes","2x mes","3x mes","Diario","Por demanda"];
+const TIEMPO=["5 min","10 min","15 min","20 min","30 min","45 min","1 hora","Más de 1 hora"];
+let cUser=null,cClient='',canEdit=false,cView='modulos',data={};
+function gk(c,m){return c+'||'+m}
+function getN(){return MODULOS.filter(m=>(data[gk(cClient,m)]||{}).active).length}
+function toast(msg,ok=true){const t=document.getElementById('toast');t.textContent=msg;t.style.background=ok?'var(--t)':'var(--red)';t.style.color=ok?'#000':'#fff';t.style.display='block';setTimeout(()=>t.style.display='none',3000)}
+function togglePass(){const i=document.getElementById('inp-pass');i.type=i.type==='password'?'text':'password'}
+function doLogin(){
+  const u=document.getElementById('inp-user').value.trim().toLowerCase();
+  const p=document.getElementById('inp-pass').value;
+  const err=document.getElementById('login-err');
+  const ud=USERS[u];
+  if(!ud||ud.pass!==p){err.style.display='block';document.getElementById('inp-pass').value='';return}
+  err.style.display='none';
+  cUser={...ud,username:u};
+  const ini=ud.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  document.getElementById('tb-av').textContent=ini;
+  document.getElementById('tb-uname').textContent=ud.name.split(' ').slice(0,2).join(' ');
+  document.getElementById('login-page').style.display='none';
+  document.getElementById('app').style.display='flex';
+  buildSidebar();
+}
+function doLogout(){
+  cUser=null;cClient='';data={};
+  document.getElementById('login-page').style.display='flex';
+  document.getElementById('app').style.display='none';
+  document.getElementById('inp-user').value='';
+  document.getElementById('inp-pass').value='';
+}
+function getMis(){return cUser.cuentas==='ALL'?CLIENTES:cUser.cuentas}
+function getOtras(){return cUser.cuentas==='ALL'?[]:CLIENTES.filter(c=>!cUser.cuentas.includes(c))}
+function buildSidebar(){
+  const mc=document.getElementById('my-clients'),oc=document.getElementById('other-clients'),os=document.getElementById('other-sec');
+  mc.innerHTML='';oc.innerHTML='';
+  getMis().forEach(c=>{
+    const n=MODULOS.filter(m=>(data[gk(c,m)]||{}).active).length;
+    const d=document.createElement('div');
+    d.className='sb-item'+(c===cClient?' on':'');
+    d.innerHTML=`<span>${c}</span><span class="sb-cnt">${n}</span>`;
+    d.onclick=()=>{cClient=c;canEdit=true;buildSidebar();cView==='modulos'?renderMods2():null};
+    mc.appendChild(d);
+  });
+  const otras=getOtras();
+  if(otras.length){os.style.display='block';otras.forEach(c=>{const d=document.createElement('div');d.className='sb-item vo'+(c===cClient?' on':'');d.innerHTML=`<span>${c}</span><span class="sb-eye">👁</span>`;d.onclick=()=>{cClient=c;canEdit=false;buildSidebar();cView==='modulos'?renderMods2():null};oc.appendChild(d);})}else{os.style.display='none'}
+}
+function switchView(v,btn){cView=v;document.querySelectorAll('.tb-btn').forEach(b=>b.classList.remove('on'));btn.classList.add('on');document.getElementById('save-bar').style.display=v==='modulos'?'flex':'none';v==='modulos'?renderMods2():renderConsulta()}
+function renderMods2(){
+  if(!cClient){document.getElementById('main-content').innerHTML='<div class="empty-main"><p>← Selecciona una cuenta</p><span>Tus cuentas aparecen a la izquierda</span></div>';return}
+  const ro=!canEdit;
+  document.getElementById('main-content').innerHTML=`<div class="client-hdr"><div class="c-av">${cClient.substring(0,2).toUpperCase()}</div><div><div class="c-name">${cClient}${ro?'<span class="c-ro-badge">Solo lectura</span>':''}</div><div class="c-analista">Analista: ${ANALISTAS[cClient]||'—'}</div></div><div class="c-stats"><div class="c-stat"><div class="c-sv" id="stat-n">${getN()}</div><div class="c-sl">Activos</div></div><div class="c-stat"><div class="c-sv">${MODULOS.length}</div><div class="c-sl">Total</div></div></div></div><div class="sec-lbl">Módulos disponibles</div><input class="search-box" type="text" placeholder="Buscar módulo..." oninput="renderCards(this.value)"><div class="mods-grid" id="mods-grid"></div>`;
+  document.getElementById('save-btn').disabled=ro;
+  renderCards('');updateCount();
+}
+function renderCards(filter){
+  const grid=document.getElementById('mods-grid');if(!grid)return;grid.innerHTML='';
+  const ro=!canEdit;
+  MODULOS.forEach(mod=>{
+    if(filter&&!mod.toLowerCase().includes(filter.toLowerCase()))return;
+    const key=gk(cClient,mod);const s=data[key]||{active:false,freq:'',tiempo:''};
+    const card=document.createElement('div');
+    card.className='mod-card'+(s.active?' on':'')+(ro?' ro':'');
+    card.innerHTML=`<div class="mod-top"><div class="mod-cb"><span class="mod-chk">✓</span></div><div class="mod-name">${mod}</div></div><div class="mod-fields"><div class="mf-row"><span class="mf-lbl">Frecuencia</span><select class="mf-sel" data-type="freq"${ro?' disabled':''}><option value="">— Elige —</option>${FREQ.map(f=>`<option${s.freq===f?' selected':''}>${f}</option>`).join('')}</select></div><div class="mf-row"><span class="mf-lbl">Tiempo</span><select class="mf-sel" data-type="tiempo"${ro?' disabled':''}><option value="">— Elige —</option>${TIEMPO.map(t=>`<option${s.tiempo===t?' selected':''}>${t}</option>`).join('')}</select></div></div>`;
+    if(!ro){
+      card.addEventListener('click',e=>{if(e.target.tagName==='SELECT'||e.target.tagName==='OPTION')return;if(!data[key])data[key]={active:false,freq:'',tiempo:''};data[key].active=!data[key].active;card.classList.toggle('on',data[key].active);document.getElementById('stat-n').textContent=getN();updateCount();buildSidebar()});
+      card.querySelectorAll('.mf-sel').forEach(sel=>{sel.addEventListener('change',function(){if(!data[key])data[key]={active:true,freq:'',tiempo:''};data[key][this.dataset.type]=this.value})});
+    }
+    grid.appendChild(card);
+  });
+}
+function updateCount(){document.getElementById('save-count').textContent=getN()+' activos'}
+async function saveToSheets(){
+  if(!cClient||!canEdit){toast('Sin permiso para editar esta cuenta',false);return}
+  const btn=document.getElementById('save-btn');btn.disabled=true;btn.innerHTML='<span class="spinner"></span>Guardando...';
+  document.getElementById('save-status').textContent='Enviando a Google Sheets...';
+  const modulos=MODULOS.map(m=>{const d=data[gk(cClient,m)]||{};return{nombre:m,activo:d.active||false,frecuencia:d.freq||'',tiempo:d.tiempo||''}});
+  try{
+    await fetch(WEBHOOK,{method:'POST',mode:'no-cors',headers:{'Content-Type':'application/json'},body:JSON.stringify({cliente:cClient,analista:cUser.name,modulos})});
+    const f=new Date().toLocaleDateString('es-CO',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+    document.getElementById('save-status').innerHTML=`<span style="color:var(--t)">✓</span> ${cClient} guardado · ${f}`;
+    toast('✓ Guardado en Google Sheets');buildSidebar();
+  }catch(e){document.getElementById('save-status').textContent='Error al guardar.';toast('Error al conectar',false)}
+  finally{btn.disabled=false;btn.textContent='Guardar en Sheets'}
+}
+function renderConsulta(){
+  document.getElementById('main-content').innerHTML=`<div class="consult-hdr"><div class="consult-title">Consulta de Capacitación</div><div class="consult-sub">Genera un resumen inteligente con IA para preparar tu sesión de hoy</div></div><div class="consult-grid"><div class="ctrl-grp"><div class="ctrl-lbl">Cliente a capacitar</div><select class="ctrl-sel" id="c-cl"><option value="">— Selecciona —</option>${CLIENTES.map(c=>`<option>${c}</option>`).join('')}</select></div><div class="ctrl-grp"><div class="ctrl-lbl">Módulo principal de hoy</div><select class="ctrl-sel" id="c-mod"><option value="">— Todos —</option>${MODULOS.map(m=>`<option>${m}</option>`).join('')}</select></div></div><button class="consult-btn" onclick="generarConsulta()">Generar resumen para mi sesión →</button><div class="result-box" id="result-box"><div class="result-empty">Selecciona un cliente y genera el resumen para tu sesión de hoy</div></div>`;
+}
+async function generarConsulta(){
+  const cl=document.getElementById('c-cl').value;const mf=document.getElementById('c-mod').value;
+  if(!cl){toast('Selecciona un cliente',false);return}
+  const activos=MODULOS.filter(m=>(data[gk(cl,m)]||{}).active);
+  const info=activos.map(m=>{const d=data[gk(cl,m)]||{};return`- ${m}: frecuencia ${d.freq||'no definida'}, tiempo ${d.tiempo||'no definido'}`}).join('\n');
+  const box=document.getElementById('result-box');
+  box.innerHTML=`<div class="result-name">${cl}</div><div class="result-meta">Analista: ${ANALISTAS[cl]||'—'} · ${activos.length} módulos activos · ${new Date().toLocaleDateString('es-CO',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}</div><div class="r-sec-lbl">Módulos configurados</div>${activos.length===0?'<div style="color:var(--g);font-size:12px;padding:10px 0 14px;">No hay módulos activos. Configúralos en la pestaña Módulos.</div>':activos.map(m=>{const d=data[gk(cl,m)]||{};return`<div class="mod-result"><div class="mr-dot"></div><div class="mr-name">${m}</div>${d.freq?`<span class="badge b-freq">${d.freq}</span>`:''} ${d.tiempo?`<span class="badge b-time">${d.tiempo}</span>`:''}</div>`}).join('')}<div class="ai-box"><div class="ai-top"><span class="ai-tag">IA</span><span class="ai-title">Resumen para tu sesión de hoy</span></div><div class="ai-content" id="ai-out"><span class="spinner"></span>Generando con IA...</div></div>`;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,stream:true,messages:[{role:'user',content:`Eres experto en capacitación de DayByDay de Job & Talent. El analista ${cUser.name} realizará hoy una sesión con "${cl}".${mf?` Módulo principal: ${mf}.`:''}\n\nMódulos activos:\n${info||'Sin módulos configurados.'}\n\nGenera resumen ejecutivo en español:\n1. Saludo a ${cUser.name.split(' ')[0]} con contexto breve\n2. Puntos clave a cubrir${mf?' con énfasis en '+mf:''}\n3. Tips prácticos por módulo\n4. Tiempo estimado total\n5. Frase motivadora\n\nConciso y práctico. Máximo 220 palabras.`}]})});
+    const reader=res.body.getReader();const dec=new TextDecoder();let txt='';
+    document.getElementById('ai-out').textContent='';
+    while(true){const{done,value}=await reader.read();if(done)break;for(const line of dec.decode(value).split('\n')){if(line.startsWith('data: ')){try{const j=JSON.parse(line.slice(6));if(j.type==='content_block_delta'&&j.delta?.text){txt+=j.delta.text;document.getElementById('ai-out').textContent=txt}}catch(e){}}}};
+  }catch(e){document.getElementById('ai-out').textContent='Configura los módulos del cliente en la pestaña Módulos y el resumen IA se generará aquí.'}
+}
+</script>
+</body>
+</html>
